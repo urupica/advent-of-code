@@ -1,23 +1,12 @@
+from itertools import count
+
 def get_solution_length(barcode):
-    length = 1
-    while True:
-        result = ["?"] * length
-        valid = True
-        for i, color in enumerate(barcode):
-            if color == "?":
-                continue
-
-            j = i % length
-            if result[j] == "?":
-                result[j] = color
-            elif result[j] != color:
-                valid = False
-                break
-
-        if valid:
-            return length
-
-        length += 1
+    return next(
+        length
+        for length in count(1)
+        # check if there is at most one color in slots k + n * length
+        if all(len(set(barcode[k::length]) - {"?"}) <= 1 for k in range(length))
+    )
 
 
 def solve(filename):
