@@ -15,59 +15,49 @@ def create_grid_coords(neighbors):
     assert side_length % 2 == 0
 
     nodes_to_coords = {}
-    coords_to_nodes = {}
     origin = choice(list(corners))
     nodes_to_coords[origin] = (0, 0)
-    coords_to_nodes[(0, 0)] = origin
     row = [origin]
     visited = {origin}
     row.append(choice(list(neighbors[origin])))
     visited.add(row[-1])
     nodes_to_coords[row[-1]] = (1, 0)
-    coords_to_nodes[(1, 0)] = row[-1]
     for i in range(2, side_length + 1):
         neigh = next(v for v in neighbors[row[-1]] if (v in edges or v in corners) and v not in visited)
         row.append(neigh)
         visited.add(neigh)
         nodes_to_coords[neigh] = (i, 0)
-        coords_to_nodes[(i, 0)] = neigh
 
     for j in range(1, side_length):
         row = [next(v for v in neighbors[row[0]] if v in edges and v not in visited)]
         visited.update(row)
         nodes_to_coords[row[0]] = (0, j)
-        coords_to_nodes[(0, j)] = row[0]
         for i in range(1, side_length):
             neigh = next(v for v in neighbors[row[-1]] if v in interior and len(neighbors[v].intersection(visited)) == 2)
             row.append(neigh)
             visited.add(neigh)
             nodes_to_coords[neigh] = (i, j)
-            coords_to_nodes[(i, j)] = neigh
         neigh = next(v for v in neighbors[row[-1]] if v in edges.difference(visited) and len(neighbors[v].intersection(visited)) == 2)
         row.append(neigh)
         visited.add(neigh)
         nodes_to_coords[neigh] = (side_length, j)
-        coords_to_nodes[(side_length, j)] = neigh
 
     row = [next(v for v in neighbors[row[0]] if v in corners and v not in visited)]
     visited.update(row)
     nodes_to_coords[row[0]] = (0, side_length)
-    coords_to_nodes[(0, side_length)] = row[0]
     for i in range(1, side_length):
         neigh = next(v for v in neighbors[row[-1]] if v in edges and len(neighbors[v].intersection(visited)) == 2)
         row.append(neigh)
         visited.add(neigh)
         nodes_to_coords[neigh] = (i, side_length)
-        coords_to_nodes[(i, side_length)] = neigh
     neigh = next(v for v in neighbors[row[-1]] if v in corners.difference(visited))
     row.append(neigh)
     visited.add(neigh)
     nodes_to_coords[neigh] = (side_length, side_length)
-    coords_to_nodes[(side_length, side_length)] = neigh
 
-    return nodes_to_coords, coords_to_nodes, side_length
+    return nodes_to_coords, side_length
 
-def move_grid_to_target_coords(neighbors, nodes_to_coords, coords_to_nodes, side_length, target_coords):
+def move_grid_to_target_coords(neighbors, nodes_to_coords, target_coords):
     x1, y1 = nodes_to_coords[1]
     x2, y2 = nodes_to_coords[2]
     x3, y3 = nodes_to_coords[3]
@@ -85,9 +75,6 @@ def move_grid_to_target_coords(neighbors, nodes_to_coords, coords_to_nodes, side
         for node in neighbors:
             x, y = nodes_to_coords[node]
             nodes_to_coords[node] = (y, x)
-        coords_to_nodes.clear()
-        for node, coords in coords_to_nodes.items():
-            coords_to_nodes[coords] = node
 
     # step 1: translate so node 1 sits at the correct coordinates
     xs, ys = nodes_to_coords[1]
@@ -96,9 +83,6 @@ def move_grid_to_target_coords(neighbors, nodes_to_coords, coords_to_nodes, side
     for node in neighbors:
         x, y = nodes_to_coords[node]
         nodes_to_coords[node] = (x + dx, y + dy)
-    coords_to_nodes.clear()
-    for node, coords in coords_to_nodes.items():
-        coords_to_nodes[coords] = node
 
     # step 2: rotate the grid so node 2 sits at the correct coordinates.
     # we know that only 0, 90 180 or 270 degree rotations are possible.
@@ -139,10 +123,6 @@ def move_grid_to_target_coords(neighbors, nodes_to_coords, coords_to_nodes, side
 
         nodes_to_coords[node] = (x, y)
 
-    coords_to_nodes.clear()
-    for node, coords in coords_to_nodes.items():
-        coords_to_nodes[coords] = node
-
     assert all(nodes_to_coords[k] == target_coords[k] for k in [1, 2, 3])
 
 
@@ -156,9 +136,9 @@ def solve(filename):
             for target in targets:
                 neighbors[target].add(origin)
 
-    nodes_to_coords, coords_to_nodes, side_length = create_grid_coords(neighbors)
+    nodes_to_coords, side_length = create_grid_coords(neighbors)
 
-    result_part_1 = coords_to_nodes[(side_length // 2, side_length // 2)]
+    result_part_1 = next(node for node, coords in nodes_to_coords.items() if coords == (side_length // 2, side_length // 2))
     print(f"part 1: {result_part_1}")
 
 
@@ -176,7 +156,7 @@ def solve(filename):
             3: (56,35),
         }
         target_node = 2026
-    move_grid_to_target_coords(neighbors, nodes_to_coords, coords_to_nodes, side_length, target_coords)
+    move_grid_to_target_coords(neighbors, nodes_to_coords, target_coords)
     result_part_2 = ",".join(map(str, nodes_to_coords[target_node]))
     print(f"part 2: {result_part_2}")
 
