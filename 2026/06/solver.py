@@ -15,8 +15,11 @@ def create_grid_coords(neighbors):
     assert side_length % 2 == 0
 
     nodes_to_coords = {}
+    # pick a random corner, place it at the origin
     origin = choice(list(corners))
     nodes_to_coords[origin] = (0, 0)
+
+    # pick one of the two edges at that corner and follow that edge
     row = [origin]
     visited = {origin}
     row.append(choice(list(neighbors[origin])))
@@ -28,6 +31,7 @@ def create_grid_coords(neighbors):
         visited.add(neigh)
         nodes_to_coords[neigh] = (i, 0)
 
+    # assign coordinates to all rows parallel to the previous row
     for j in range(1, side_length):
         row = [next(v for v in neighbors[row[0]] if v in edges and v not in visited)]
         visited.update(row)
@@ -42,6 +46,7 @@ def create_grid_coords(neighbors):
         visited.add(neigh)
         nodes_to_coords[neigh] = (side_length, j)
 
+    # assign coordinates to opposite edge
     row = [next(v for v in neighbors[row[0]] if v in corners and v not in visited)]
     visited.update(row)
     nodes_to_coords[row[0]] = (0, side_length)
